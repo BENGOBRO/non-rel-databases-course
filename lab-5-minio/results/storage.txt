@@ -1,0 +1,45 @@
+== Метаданные (PostgreSQL)
+  bucket   | status  | documents | versions |  size   |  avg   | median |   max   
+-----------+---------+-----------+----------+---------+--------+--------+---------
+ archive   | signed  |      1401 |     1401 | 273 MB  | 200 kB | 123 kB | 4364 kB
+ archive   |         |      1401 |     1401 | 273 MB  | 200 kB | 123 kB | 4364 kB
+ documents | deleted |        93 |      144 | 73 MB   | 520 kB | 133 kB | 18 MB
+ documents | draft   |      2508 |     3814 | 2511 MB | 674 kB | 150 kB | 43 MB
+ documents | signed  |      1401 |     2153 | 417 MB  | 198 kB | 123 kB | 4364 kB
+ documents |         |      4002 |     6111 | 3001 MB | 503 kB | 138 kB | 43 MB
+           |         |      4002 |     7512 | 3275 MB | 446 kB | 135 kB | 43 MB
+(7 rows)
+
+== Бакеты (mc du)
+2.9GiB	6111 versions	documents
+2.0GiB	3909 objects	documents
+273MiB	1401 versions	archive
+== Диски
+1728	/data1
+1728	/data2
+1728	/data3
+1728	/data4
+логический объём 3275 МиБ, на дисках 6805 МиБ, коэффициент 2.08
+== Раскладка объектов по дискам
+-- accounting/2026/11/01a22d45-4b35-7484-851b-8a893ad8a9d2 (21430 байт)
+   /data1/documents/accounting/2026/11/01a22d45-4b35-7484-851b-8a893ad8a9d2/xl.meta      12 091 байт
+   /data2/documents/accounting/2026/11/01a22d45-4b35-7484-851b-8a893ad8a9d2/xl.meta      12 091 байт
+   /data3/documents/accounting/2026/11/01a22d45-4b35-7484-851b-8a893ad8a9d2/xl.meta      12 091 байт
+   /data4/documents/accounting/2026/11/01a22d45-4b35-7484-851b-8a893ad8a9d2/xl.meta      12 091 байт
+-- accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e (45000000 байт)
+   /data1/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.1   8 393 248 байт
+   /data1/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.2   8 393 248 байт
+   /data1/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.3   5 725 936 байт
+   /data1/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/xl.meta       1 387 байт
+   /data2/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.1   8 393 248 байт
+   /data2/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.2   8 393 248 байт
+   /data2/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.3   5 725 936 байт
+   /data2/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/xl.meta       1 387 байт
+   /data3/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.1   8 393 248 байт
+   /data3/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.2   8 393 248 байт
+   /data3/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.3   5 725 936 байт
+   /data3/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/xl.meta       1 387 байт
+   /data4/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.1   8 393 248 байт
+   /data4/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.2   8 393 248 байт
+   /data4/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/ab3db3ce-8b48-4688-b091-258267133017/part.3   5 725 936 байт
+   /data4/documents/accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e/xl.meta       1 387 байт

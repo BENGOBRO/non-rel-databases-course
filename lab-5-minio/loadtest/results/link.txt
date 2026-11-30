@@ -1,0 +1,18 @@
+mode: link  target: 120/s  iterations: 31950 (92.5/s)  requests: 51266 (148.4/s)  failed: 0.000%
+link           n   19312  avg     3.7 ms  p50     1.9  p95     8.0  p99    41.2  max    261.5
+s3_get         n   19312  avg     3.8 ms  p50     2.3  p95    11.9  p99    29.2  max    122.5
+search         n    4710  avg     2.9 ms  p50     1.6  p95     6.2  p99    23.3  max    236.0
+card           n    3178  avg     2.2 ms  p50     1.2  p95     4.9  p99    14.9  max    257.3
+upload_small   n    4048  avg    18.7 ms  p50    13.2  p95    46.2  p99   114.3  max    313.3
+upload_medium  n     639  avg    49.3 ms  p50    40.5  p95    99.2  p99   201.1  max    346.8
+upload_large   n      63  avg   316.8 ms  p50   285.2  p95   593.8  p99   765.8  max    804.9
+download_total n   19312  avg     7.6 ms  p50     4.4  p95    19.9  p99    63.2  max    321.5
+downloaded: 12596 MiB (36.5 MiB/s)  uploaded: 4668 MiB (13.5 MiB/s)
+dropped_iterations: 0  max VUs: 100
+threshold http_req_duration{name:search} p(95)<100: ok
+threshold http_req_duration{name:card} p(95)<100: ok
+threshold http_req_duration{name:upload_medium} p(95)<2000: ok
+threshold http_req_duration{name:upload_small} p(95)<500: ok
+threshold http_req_failed rate<0.001: ok
+threshold download_total p(95)<500: ok
+threshold http_req_duration{name:link} p(95)<50: ok
