@@ -1,0 +1,42 @@
+== Контейнеры
+clickhouse: running Up 2 minutes (healthy)
+generator: running Up About a minute
+grafana: running Up 3 minutes (healthy)
+== ClickHouse
+  версия                                               26.8.40.7
+  часовой пояс сервера                                 Europe/Moscow
+  движок shop.events                                   MergeTree
+  ключ партиционирования                               toYYYYMM(event_time)
+  ключ сортировки                                      event_type, toDate(event_time), category, product_id, event_time
+  движок витрины                                       AggregatingMergeTree
+== Матрица доступа (+ разрешено, - отклонено)
+  [shop_writer] SELECT max(event_time) FROM shop.events + 2026-11-18 22:09:14.293 
+  [shop_writer] SELECT sum(amount) FROM shop.events    - Code: 497. DB::Exception: shop_writer: Not eno
+  [shop_writer] DROP TABLE shop.events                 - Code: 497. DB::Exception: shop_writer: Not eno
+  [shop_writer] INSERT INTO shop.funnel_hourly (hour) VALUES (now()) - Code: 497. DB::Exception: shop_writer: Not eno
+  [shop_reader] SELECT count() FROM shop.events        + 20232206 
+  [shop_reader] SELECT count() FROM shop.funnel_hourly + 757520 
+  [shop_reader] INSERT INTO shop.events (event_type) VALUES ('refund') - Code: 497. DB::Exception: shop_reader: Not eno
+  [shop_reader] ALTER TABLE shop.events DELETE WHERE 1 - Code: 497. DB::Exception: shop_reader: Not eno
+  [shop_reader] SELECT count() FROM system.users       - Code: 497. DB::Exception: shop_reader: Not eno
+  [default] SELECT 1                                   - Code: 194. DB::Exception: default: Authenticat
+  [shop_reader] SELECT 1                               - Code: 516. DB::Exception: shop_reader: Authent
+== Целостность данных (до начала текущего часа)
+  витрина и сырые события: число событий               ok (20204689)
+  события из будущего                                  ok (0)
+  дубли позиций заказа                                 ok (0)
+  покупки без пользователя                             ok (0)
+  сумма позиции = цена × количество − скидка           ok (0)
+  возвраты без покупки                                 ok (0)
+== Дедупликация повторной вставки
+  3 вставки с одним токеном дают строк                 ok (1)
+== Поток данных
+  новых событий за 20 с                                50
+  задержка последнего события, с                       5
+  всего событий                                        20232256
+  активных кусков в shop.events                        27
+== Grafana
+  версия                                               13.3.1
+  источник ClickHouse                                  OK - Data source is working
+  дашборд                                              Магазин — бизнес-метрики - 24 панели
+ИТОГ: все проверки пройдены

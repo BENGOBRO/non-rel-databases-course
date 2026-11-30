@@ -7,3 +7,4 @@
 | 1 | Эксплуатация MongoDB: развёртывание без Docker, ролевая модель, резервное копирование, мониторинг | `lab-1-mongo` | `lab-1-mongo/` |
 | 2 | Эксплуатация OpenSearch 3.8: кластер Hot-Warm с TLS, ролевая модель, жизненный цикл логов, мониторинг | `lab-2-opensearch` | `lab-2-opensearch/` |
 | 3 | Эксплуатация Redis: кэш каталога перед PostgreSQL в Docker, ACL, нагрузочное тестирование, мониторинг | `lab-3-redis` | `lab-3-redis/` |
+| 4 | Эксплуатация ClickHouse: бизнес-аналитика интернет-магазина, генератор событий, дашборд Grafana | `lab-4-clickhouse` | `lab-4-clickhouse/` |
