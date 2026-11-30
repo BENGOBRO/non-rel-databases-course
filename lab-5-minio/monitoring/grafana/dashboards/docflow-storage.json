@@ -37,7 +37,7 @@
   },
   {
    "type": "stat",
-   "title": "Доступность API",
+   "title": "Доступность",
    "id": 2,
    "datasource": {
     "type": "prometheus",
@@ -107,7 +107,7 @@
   },
   {
    "type": "stat",
-   "title": "Запросов к API",
+   "title": "Запросов/с",
    "id": 3,
    "datasource": {
     "type": "prometheus",
@@ -169,7 +169,7 @@
   },
   {
    "type": "stat",
-   "title": "p95 выдачи ссылки",
+   "title": "p95 ссылки",
    "id": 4,
    "datasource": {
     "type": "prometheus",
@@ -238,7 +238,7 @@
   },
   {
    "type": "stat",
-   "title": "p95 загрузки до 1 МиБ",
+   "title": "p95 ≤ 1 МиБ",
    "id": 5,
    "datasource": {
     "type": "prometheus",
@@ -307,7 +307,7 @@
   },
   {
    "type": "stat",
-   "title": "Отдача клиентам",
+   "title": "Отдача",
    "id": 6,
    "datasource": {
     "type": "prometheus",
@@ -368,7 +368,7 @@
   },
   {
    "type": "stat",
-   "title": "Данные (все версии)",
+   "title": "Данные",
    "id": 7,
    "datasource": {
     "type": "prometheus",
@@ -429,7 +429,7 @@
   },
   {
    "type": "stat",
-   "title": "Версий объектов",
+   "title": "Версии",
    "id": 8,
    "datasource": {
     "type": "prometheus",
@@ -491,7 +491,7 @@
   },
   {
    "type": "stat",
-   "title": "Диски online",
+   "title": "Диски",
    "id": 9,
    "datasource": {
     "type": "prometheus",
@@ -563,7 +563,7 @@
   },
   {
    "type": "stat",
-   "title": "Набор erasure coding",
+   "title": "Набор EC",
    "id": 10,
    "datasource": {
     "type": "prometheus",
@@ -642,7 +642,7 @@
   },
   {
    "type": "stat",
-   "title": "Диски на восстановлении",
+   "title": "Лечение",
    "id": 11,
    "datasource": {
     "type": "prometheus",
@@ -708,7 +708,7 @@
   },
   {
    "type": "stat",
-   "title": "Ошибки S3 5xx",
+   "title": "S3 5xx",
    "id": 12,
    "datasource": {
     "type": "prometheus",
@@ -774,7 +774,7 @@
   },
   {
    "type": "stat",
-   "title": "Расхождения SHA-256",
+   "title": "SHA-256 ≠",
    "id": 13,
    "datasource": {
     "type": "prometheus",
@@ -910,7 +910,7 @@
   },
   {
    "type": "stat",
-   "title": "Загружено документов",
+   "title": "Загружено",
    "id": 15,
    "datasource": {
     "type": "prometheus",
@@ -1423,7 +1423,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum(rate(minio_s3_traffic_sent_bytes{job=\"minio-cluster\"}[$__rate_interval])) - sum(rate(docflow_transfer_bytes_total{direction=\"download_proxy\"}[$__rate_interval]))",
+     "expr": "sum(rate(minio_s3_traffic_sent_bytes{job=\"minio-cluster\"}[$__rate_interval])) - (sum(rate(docflow_transfer_bytes_total{direction=\"download_proxy\"}[$__rate_interval])) or vector(0))",
      "legendFormat": "скачивание из MinIO по ссылкам",
      "range": true
     }
@@ -3103,7 +3103,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "max by (name) (k6_http_req_duration_p95)",
+     "expr": "max by (name) (k6_http_req_duration_p95{name=~\"link|s3_get|proxy|search|card|upload_.*\"})",
      "legendFormat": "{{name}}",
      "range": true
     }

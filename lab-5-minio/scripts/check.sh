@@ -79,6 +79,8 @@ check_s3() { # check_s3 <описание> <ожидание> <mc args...>
   local desc=$1 want=$2; shift 2
   local out got; out=$(mcx "$@"); got=$([[ $? -eq 0 ]] && echo + || echo -)
   out=${out//$'\n'/ }; out=${out#mc: <ERROR> }
+  # для отказа важна причина в конце сообщения
+  [[ $got == - && ${#out} -gt 50 ]] && out="…${out: -49}"
   if [[ $got == "$want" ]]; then ok "$desc" "$got ${out:0:50}"; else bad "$desc" "$got ${out:0:50}"; fi
 }
 echo check > /tmp/check.txt; docker compose cp /tmp/check.txt minio:/tmp/check.txt >/dev/null 2>&1
@@ -138,7 +140,7 @@ r = [x for g in json.load(sys.stdin)["data"]["groups"] for x in g["rules"]]
 print(len(r), "правил, firing:", [x["name"] for x in r if x["state"] == "firing"] or "нет")')"
 ok "Grafana" "$(curl -s http://127.0.0.1:3002/api/health | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["database"], d["version"])')"
 ok "дашборд" "$(curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" http://127.0.0.1:3002/api/dashboards/uid/docflow-storage \
-  | python3 -c 'import json,sys; d=json.load(sys.stdin)["dashboard"]; print(d["title"], "-", sum(p["type"]!="row" for p in d["panels"]), "панелей")')"
+  | python3 -c 'import json,sys; d=json.load(sys.stdin)["dashboard"]; print(d["title"], "- панелей:", sum(p["type"]!="row" for p in d["panels"]))')"
 
 # убрать служебные объекты проверки (может только root)
 mcx rm --recursive --versions --force root/documents/check/ >/dev/null
