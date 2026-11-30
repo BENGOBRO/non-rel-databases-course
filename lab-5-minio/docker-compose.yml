@@ -158,6 +158,8 @@ services:
       K6_PROMETHEUS_RW_TREND_STATS: p(50),p(95),p(99),max
       K6_PROMETHEUS_RW_PUSH_INTERVAL: 5s
       BASE_URL: http://app:8000
+      # сборщик мусора Go иначе откладывает очистку, и при сотнях VU k6 занимает всю память ВМ
+      GOMEMLIMIT: 1500MiB
     volumes:
       - ./loadtest:/scripts:ro
       - ./loadtest/results:/results

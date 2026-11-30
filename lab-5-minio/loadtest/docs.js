@@ -8,6 +8,7 @@ const MODE = __ENV.MODE || 'link';            // link — подписанная
 const TARGET = Number(__ENV.TARGET_RPS || 300);
 const HOLD = __ENV.HOLD || '3m';
 const RAMP = __ENV.RAMP || '2m';
+const READ_ONLY = __ENV.READ_ONLY === '1';     // без загрузок: предел выдачи файлов, данные не растут
 
 const DEPARTMENTS = ['accounting', 'legal', 'sales', 'procurement', 'hr', 'it'];
 const TYPES = ['invoice', 'contract', 'act', 'order', 'memo', 'scan'];
@@ -42,7 +43,7 @@ export const options = {
   discardResponseBodies: true,
   // без тега url: у каждой подписанной ссылки свой адрес, и каждый запрос порождал бы новый временной ряд
   systemTags: ['status', 'method', 'name', 'scenario', 'check', 'error_code', 'expected_response'],
-  scenarios: {
+  scenarios: READ_ONLY ? { docs: scenario('docs', 1, Number(__ENV.MAX_VUS || 400)) } : {
     docs: scenario('docs', 0.978, Number(__ENV.MAX_VUS || 400)),   // скачивание, поиск, карточки, файлы до 1 МиБ
     versions: scenario('versions', 0.02, 40),                        // новая версия, 3 МиБ
     scans: scenario('scans', 0.002, 10),                             // скан 24 МиБ, составная загрузка
@@ -134,7 +135,7 @@ function upload(name, data, fields, url) {
 const randomOf = (a) => a[Math.floor(Math.random() * a.length)];
 
 export function docs(data) {
-  const r = Math.random();
+  const r = Math.random() * (READ_ONLY ? 0.87 : 1);
   if (r < 0.62) {
     download(data.all);
   } else if (r < 0.77) {
