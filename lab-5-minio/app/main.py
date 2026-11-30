@@ -53,6 +53,7 @@ S3_LATENCY = Histogram("docflow_s3_request_duration_seconds", "S3 call latency s
                        ["op"], buckets=LATENCY_BUCKETS)
 S3_ERRORS = Counter("docflow_s3_errors_total", "S3 call errors", ["op", "code"])
 DOC_EVENTS = Counter("docflow_document_events_total", "Document operations", ["event"])
+ORPHANS = Counter("docflow_orphan_versions_total", "Object versions written without metadata")
 INTEGRITY = Counter("docflow_integrity_checks_total", "Checksum verification results", ["result"])
 
 s3 = boto3.client(
@@ -86,6 +87,8 @@ class S3Call:
         if isinstance(exc, ClientError):
             code = exc.response.get("Error", {}).get("Code", "unknown")
             S3_ERRORS.labels(self.op, code).inc()
+            if code in ("NoSuchKey", "NoSuchVersion"):
+                raise HTTPException(404, "версия удалена из хранилища") from exc
             if exc.response.get("ResponseMetadata", {}).get("HTTPStatusCode", 500) < 500 and code != "SlowDown":
                 log.warning("s3 %s rejected: %s", self.op, code)
                 raise HTTPException(502, f"хранилище отклонило запрос: {code}") from exc
@@ -180,13 +183,20 @@ def put_object(key: str, file: UploadFile, size: int, sha256: bytes, metadata: d
         raise
 
 
-def discard_version(key: str, version_id: str) -> None:
-    """Компенсация: файл записан, а метаданные — нет."""
-    try:
-        with S3Call("DeleteObjectVersion"):
-            s3.delete_object(Bucket=DOCS_BUCKET, Key=key, VersionId=version_id)
-    except HTTPException:
-        log.error("orphan object version left: %s %s", key, version_id)
+def discard_version(key: str, version_id: str, new_document: bool) -> None:
+    """Компенсация: файл записан, а метаданные — нет.
+
+    Удалять версии безвозвратно сервису запрещено. Новый документ скрывается маркером удаления,
+    лишняя версия существующего документа остаётся в истории: БД ссылается на версии по VersionId.
+    """
+    ORPHANS.inc()
+    log.error("metadata not saved, orphan version %s %s", key, version_id)
+    if new_document:
+        try:
+            with S3Call("DeleteObject"):
+                s3.delete_object(Bucket=DOCS_BUCKET, Key=key)
+        except HTTPException:
+            pass
 
 
 def store_file(key: str, file: UploadFile, doc_id: uuid.UUID, version: int) -> dict:
@@ -248,7 +258,7 @@ def create_document(file: Annotated[UploadFile, File()], title: Annotated[str, F
             insert_version(cur, doc_id, 1, stored, author)
             audit(cur, doc_id, "create", author)
     except Exception:
-        discard_version(key, stored["s3_version_id"])
+        discard_version(key, stored["s3_version_id"], new_document=True)
         raise
     DOC_EVENTS.labels("created").inc()
     return {"id": str(doc_id), "version": 1, "key": key, "size_bytes": stored["size_bytes"],
@@ -273,7 +283,7 @@ def add_version(doc_id: uuid.UUID, file: Annotated[UploadFile, File()], author: 
                         (version, doc_id))
             audit(cur, doc_id, "new_version", author, f'{{"version": {version}}}')
     except Exception:
-        discard_version(doc["s3_key"], stored["s3_version_id"])
+        discard_version(doc["s3_key"], stored["s3_version_id"], new_document=False)
         raise
     DOC_EVENTS.labels("version").inc()
     return {"id": str(doc_id), "version": version, "size_bytes": stored["size_bytes"], "sha256": stored["sha256"]}
@@ -415,16 +425,21 @@ def restore_document(doc_id: uuid.UUID, actor: Annotated[str, Form(max_length=10
         doc = get_document(cur, doc_id, lock=True)
         if doc["status"] != "deleted":
             raise HTTPException(409, "документ не удалён")
-        with S3Call("ListObjectVersions"):
-            r = s3.list_object_versions(Bucket=DOCS_BUCKET, Prefix=doc["s3_key"])
-        markers = [m for m in r.get("DeleteMarkers", []) if m["Key"] == doc["s3_key"]]
-        for m in markers:
-            with S3Call("DeleteObjectVersion"):
-                s3.delete_object(Bucket=DOCS_BUCKET, Key=doc["s3_key"], VersionId=m["VersionId"])
-        cur.execute("UPDATE documents SET status = 'draft', updated_at = now() WHERE id = %s", (doc_id,))
-        audit(cur, doc_id, "restore", actor, f'{{"delete_markers": {len(markers)}}}')
+        cur.execute("SELECT * FROM document_versions WHERE document_id = %s AND version = %s",
+                    (doc_id, doc["current_version"]))
+        v = cur.fetchone()
+        # последняя версия копируется поверх маркера удаления и становится текущей;
+        # маркер и прежние версии остаются в истории
+        with S3Call("CopyObject"):
+            r = s3.copy_object(Bucket=DOCS_BUCKET, Key=doc["s3_key"], MetadataDirective="COPY",
+                               CopySource={"Bucket": DOCS_BUCKET, "Key": doc["s3_key"], "VersionId": v["s3_version_id"]})
+        version = doc["current_version"] + 1
+        insert_version(cur, doc_id, version, {**v, "s3_version_id": r["VersionId"]}, actor)
+        cur.execute("""UPDATE documents SET status = 'draft', current_version = %s, updated_at = now()
+                        WHERE id = %s""", (version, doc_id))
+        audit(cur, doc_id, "restore", actor, f'{{"from_version": {v["version"]}}}')
     DOC_EVENTS.labels("restored").inc()
-    return {"id": str(doc_id), "status": "draft", "delete_markers_removed": len(markers)}
+    return {"id": str(doc_id), "status": "draft", "version": version}
 
 
 @app.post("/documents/{doc_id}/verify")

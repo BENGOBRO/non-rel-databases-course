@@ -13,11 +13,12 @@ mc ilm import local/documents < /init/lifecycle-documents.json
 # незавершённые составные загрузки MinIO удаляет сам (правило AbortIncompleteMultipartUpload не поддерживается)
 mc admin config set local api stale_uploads_expiry=24h stale_uploads_cleanup_interval=6h >/dev/null
 
-# Архив подписанных документов: WORM, удалить или перезаписать версию до срока нельзя
+# Архив подписанных документов: WORM в режиме COMPLIANCE — удалить версию или сократить срок
+# до его окончания не может никто, включая root
 if ! mc stat local/archive >/dev/null 2>&1; then
   mc mb --with-lock local/archive
 fi
-mc retention set --default GOVERNANCE "${ARCHIVE_RETENTION_DAYS}d" local/archive
+mc retention set --default COMPLIANCE "${ARCHIVE_RETENTION_DAYS}d" local/archive
 mc encrypt set sse-s3 local/archive
 
 # Политики и пользователи с минимальными правами
