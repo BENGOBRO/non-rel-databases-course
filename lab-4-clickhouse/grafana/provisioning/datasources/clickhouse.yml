@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - name: ClickHouse
+    uid: clickhouse
+    type: grafana-clickhouse-datasource
+    isDefault: true
+    editable: false
+    jsonData:
+      host: clickhouse
+      port: 9000
+      protocol: native
+      username: shop_reader
+      defaultDatabase: shop
+    secureJsonData:
+      password: ${CH_READER_PASSWORD}
