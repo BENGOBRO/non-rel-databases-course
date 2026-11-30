@@ -1,0 +1,53 @@
+== 1. Загрузка договора и новой версии
+{"id":"01a22d46-a0c7-740f-9dd9-282223e090b6","version":1,"key":"legal/2026/11/01a22d46-a0c7-740f-9dd9-282223e090b6","size_bytes":250000,"sha256":"fd8ca2264fe6e78b0358d7a4962e0238a4961cc68ab9ac2434e01ad7b0c1a7d7"}
+{"id":"01a22d46-a0c7-740f-9dd9-282223e090b6","version":2,"size_bytes":260000,"sha256":"48b592533bb86de60e98f18bdf718f2ae785c009fceb07c7a47e40025357065e"}
+  sha256: v1 fd8ca2264fe6e78b  v2 48b592533bb86de6
+== 2. Скачивание по временной ссылке
+  HTTP/1.1 307 Temporary Redirect
+  location: http://minio:9000/documents/legal/2026/11/01a22d46-a0c7-740f-9dd9-282223e090b6?versionId=88aee437-11de-471b-9caa-f06f3a1b43ca&response-conte...
+  текущая версия: HTTP 200 sha256 48b592533bb86de6
+  версия 1:       HTTP 200 sha256 fd8ca2264fe6e78b
+  Content-Disposition: attachment; filename*=UTF-8''%D0%94%D0%BE%D0%B3%D0%BE%D0%B2%D0%BE%D1%80%20%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B8.pdf
+  X-Amz-Server-Side-Encryption: AES256
+  x-amz-version-id: 88aee437-11de-471b-9caa-f06f3a1b43ca
+== 3. Удаление и восстановление
+  DELETE: HTTP 204, карточка после удаления: HTTP 404
+  версии объекта в MinIO:
+    [2026-11-30 16:25:33 UTC]     0B STANDARD 8d3f5fd0-4d6a-481e-939d-98bbbea2971b v3 DEL 01a22d46-a0c7-740f-9dd9-282223e090b6
+    [2026-11-30 16:25:33 UTC] 254KiB STANDARD 88aee437-11de-471b-9caa-f06f3a1b43ca v2 PUT 01a22d46-a0c7-740f-9dd9-282223e090b6
+    [2026-11-30 16:25:33 UTC] 244KiB STANDARD 06beb777-133e-4773-b85b-4674de841397 v1 PUT 01a22d46-a0c7-740f-9dd9-282223e090b6
+{"id":"01a22d46-a0c7-740f-9dd9-282223e090b6","status":"draft","version":3}
+  после восстановления: HTTP 200 sha256 48b592533bb86de6
+== 4. Подпись: копия в архив с Object Lock
+{"id":"01a22d46-a0c7-740f-9dd9-282223e090b6","status":"signed","version":4,"retain_until":"2031-11-29T16:25:33.627000+00:00"}
+  новая версия: {"detail":"документ подписан, изменения запрещены"}
+  удаление:     {"detail":"документ подписан и хранится до 2031-11-29"}
+  Name    : root/archive/legal/2026/11/01a22d46-a0c7-740f-9dd9-282223e090b6
+  Version : 66ea8ee5-9621-410b-b7ad-955031a283d8
+  Mode    : COMPLIANCE, expiring in 1824 days
+  root удаляет версию в архиве:
+    mc: <ERROR> Failed to remove `root/archive/legal/2026/11/01a22d46-a0c7-740f-9dd9-282223e090b6`. Object, 'legal/2026/11/01a22d46-a0c7-740f-9dd9-282223e090b6 (Version ID=66ea8ee5-9621-410b-b7ad-955031a283d8)' is WORM protected and cannot be overwritten
+== 5. Крупный скан: составная загрузка
+  {"id":"01a22d46-a68d-710f-b799-97e408823b0e","version":1,"key":"accounting/2026/11/01a22d46-a68d-710f-b799-97e408823b0e","size_bytes":45000000,"sha256":"8a43103565682c03acac7f3f66d0ead9ca4061852f434ce44de3fae2a61f577b"}
+  время загрузки: 0.796460 с
+  Size      : 43 MiB 
+  ETag      : fc588f49f468480cd2a12feca194165c-3 
+  Encryption: SSE-S3
+    X-Amz-Meta-Sha256     : 8a43103565682c03acac7f3f66d0ead9ca4061852f434ce44de3fae2a61f577b 
+  проверка: {"id":"01a22d46-a68d-710f-b799-97e408823b0e","ok":true,"versions":[{"version":1,"bucket":"documents","ok":true}]}
+  скачивание: HTTP 200 sha256 8a43103565682c03, исходный 8a43103565682c03
+== 6. Журнал действий по договору
+    at    |   action    |     actor      |                       details                        
+----------+-------------+----------------+------------------------------------------------------
+ 16:25:33 | create      | Иванова А. С.  | 
+ 16:25:33 | new_version | Петров Д. В.   | {"version": 2}
+ 16:25:33 | download    | api            | {"version": 2}
+ 16:25:33 | download    | api            | {"version": 2}
+ 16:25:33 | download    | api            | {"version": 1}
+ 16:25:33 | download    | api            | {"version": 2}
+ 16:25:33 | delete      | api            | 
+ 16:25:33 | restore     | Иванова А. С.  | {"from_version": 2}
+ 16:25:33 | download    | api            | {"version": 3}
+ 16:25:33 | sign        | Смирнова Е. Н. | {"retain_until": "2031-11-29T16:25:33.627000+00:00"}
+(10 rows)
+

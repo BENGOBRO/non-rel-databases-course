@@ -1,0 +1,50 @@
+== Фоновая нагрузка: 40 итераций/с
+  20:22:52 диски: data1=ok data2=ok data3=ok data4=ok
+  20:22:53 загрузка HTTP 201, скачивание HTTP 200
+== 1. Замена одного диска пустым (/data4)
+rm: cannot remove '/data4/documents/hr/2026/11': Directory not empty
+  20:22:53 /data4 очищен
+  20:23:08 диски: data1=ok data2=ok data3=ok data4=ok(heal)
+  20:23:08 загрузка HTTP 201, скачивание HTTP 200
+  20:23:24 диски восстановлены за 15 с: data1=ok data2=ok data3=ok data4=ok
+  ошибок k6 за шаг: 0
+== 2. Одновременная замена двух дисков (/data3, /data4)
+  20:23:25 /data3 и /data4 очищены
+  20:23:35 диски: data1=ok data2=ok data3=ok(heal) data4=ok(heal)
+  20:23:36 загрузка HTTP 201, скачивание HTTP 200
+  20:23:46 загрузка HTTP 201, скачивание HTTP 200
+  20:23:56 загрузка HTTP 201, скачивание HTTP 200
+  20:24:06 диски восстановлены за 0 с: data1=ok data2=ok data3=ok data4=ok
+  20:24:06 загрузка HTTP 201, скачивание HTTP 200
+  ошибок k6 за шаг: 46
+== 3. Остановка MinIO на 30 с
+  20:24:07 MinIO остановлен
+  20:24:12 загрузка HTTP 503, скачивание HTTP 307
+  20:24:12 /health: {"db":"ok","s3":"EndpointConnectionError"}
+  20:24:38 MinIO запущен
+  20:24:39 сервис снова здоров через 1 с после запуска
+  20:24:39 загрузка HTTP 201, скачивание HTTP 200
+  ошибок k6 за шаг: 346
+== Окончание нагрузки
+  mode: link  target: 40/s  iterations: 5816 (29.6/s)  requests: 9377 (47.8/s)  failed: 4.671%
+  link           n    3557  avg     2.9 ms  p50     2.2  p95     5.6  p99     8.4  max    131.8
+  s3_get         n    3557  avg     8.1 ms  p50     3.3  p95    27.1  p99    40.1  max    193.2
+  upload_small   n     667  avg    30.4 ms  p50    16.0  p95    73.6  p99   236.0  max    308.7
+  download_total n    3557  avg    11.0 ms  p50     6.3  p95    30.8  p99    46.0  max    195.4
+== Целостность после отказов
+  проверено 200 документов, 365 версий: расхождений 0, ошибок чтения 0
+  диски: data1=ok data2=ok data3=ok data4=ok
+
+== Журнал восстановления MinIO (docker compose logs -t minio, UTC)
+  2026-11-30T17:23:03.035794336Z Healing drive '/data4' - 'mc admin heal alias/ --verbose' to check the current status.
+  2026-11-30T17:23:22.762622803Z Healing of drive '/data4' is finished (healed: 7817, skipped: 54).
+  2026-11-30T17:23:33.040828836Z Healing drive '/data4' - 'mc admin heal alias/ --verbose' to check the current status.
+  2026-11-30T17:24:00.843109335Z Healing of drive '/data4' is finished (healed: 7932, skipped: 70).
+  2026-11-30T17:24:00.850885126Z Healing drive '/data3' - 'mc admin heal alias/ --verbose' to check the current status.
+  2026-11-30T17:24:05.255391128Z Healing of drive '/data3' is finished (healed: 7922, skipped: 174).
+== Запросы k6 с ошибкой по шагам (Prometheus, increase за окно шага)
+  шаг 1 20:22:53–20:23:25: link 0/792, s3_get 0/792, search 0/201, card 0/110, upload_small 0/140, upload_medium 0/26, upload_large 0/3
+  шаг 2 20:23:25–20:24:06: link 0/1018, s3_get 0/1018, search 0/228, card 0/171, upload_small 38/188 (HTTP 503), upload_medium 8/34 (HTTP 503), upload_large 0/2
+    ошибки S3 в сервисе: PutObject SlowDownWrite: 23
+  шаг 3 20:24:07–20:24:50: link 0/689, s3_get 374/651 (HTTP 0), search 0/184, card 0/115, upload_small 87/126 (HTTP 503), upload_medium 27/34 (HTTP 503), upload_large 3/3 (HTTP 503)
+    ошибки S3 в сервисе: PutObject EndpointConnectionError: 106, CreateMultipartUpload EndpointConnectionError: 1
