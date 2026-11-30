@@ -1,0 +1,2288 @@
+{
+ "uid": "shop-business",
+ "title": "Магазин — бизнес-метрики",
+ "tags": [
+  "clickhouse",
+  "business"
+ ],
+ "timezone": "Europe/Moscow",
+ "schemaVersion": 41,
+ "version": 1,
+ "editable": false,
+ "graphTooltip": 1,
+ "refresh": "30s",
+ "time": {
+  "from": "now-30d",
+  "to": "now"
+ },
+ "timepicker": {
+  "refresh_intervals": [
+   "10s",
+   "30s",
+   "1m",
+   "5m"
+  ]
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "bucket",
+    "label": "Шаг",
+    "type": "custom",
+    "query": "Час : hour,День : day,Неделя : week",
+    "includeAll": false,
+    "multi": false,
+    "current": {
+     "text": "День",
+     "value": "day"
+    },
+    "options": [
+     {
+      "text": "Час",
+      "value": "hour",
+      "selected": false
+     },
+     {
+      "text": "День",
+      "value": "day",
+      "selected": true
+     },
+     {
+      "text": "Неделя",
+      "value": "week",
+      "selected": false
+     }
+    ]
+   },
+   {
+    "name": "channel",
+    "label": "Канал",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-clickhouse-datasource",
+     "uid": "clickhouse"
+    },
+    "query": "SELECT DISTINCT channel FROM shop.funnel_hourly ORDER BY channel",
+    "definition": "SELECT DISTINCT channel FROM shop.funnel_hourly ORDER BY channel",
+    "refresh": 1,
+    "includeAll": true,
+    "multi": true,
+    "sort": 1,
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    }
+   },
+   {
+    "name": "device",
+    "label": "Устройство",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-clickhouse-datasource",
+     "uid": "clickhouse"
+    },
+    "query": "SELECT DISTINCT device FROM shop.funnel_hourly ORDER BY device",
+    "definition": "SELECT DISTINCT device FROM shop.funnel_hourly ORDER BY device",
+    "refresh": 1,
+    "includeAll": true,
+    "multi": true,
+    "sort": 1,
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    }
+   },
+   {
+    "name": "region",
+    "label": "Регион",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-clickhouse-datasource",
+     "uid": "clickhouse"
+    },
+    "query": "SELECT DISTINCT region FROM shop.funnel_hourly ORDER BY region",
+    "definition": "SELECT DISTINCT region FROM shop.funnel_hourly ORDER BY region",
+    "refresh": 1,
+    "includeAll": true,
+    "multi": true,
+    "sort": 1,
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    }
+   },
+   {
+    "name": "category",
+    "label": "Категория",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-clickhouse-datasource",
+     "uid": "clickhouse"
+    },
+    "query": "SELECT DISTINCT category FROM shop.events WHERE event_type = 'purchase' ORDER BY category",
+    "definition": "SELECT DISTINCT category FROM shop.events WHERE event_type = 'purchase' ORDER BY category",
+    "refresh": 1,
+    "includeAll": true,
+    "multi": true,
+    "sort": 1,
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    }
+   }
+  ]
+ },
+ "annotations": {
+  "list": []
+ },
+ "links": [],
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Сводка за период",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Чистая выручка",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT sumIf(toFloat64(amount), event_type = 'purchase') - sumIf(toFloat64(amount), event_type = 'refund') AS value FROM shop.events WHERE event_type IN ('purchase', 'refund') AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote})",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyRUB",
+     "decimals": 2,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#3274D9"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Заказы",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 3,
+    "y": 1,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT uniqExact(order_id) AS value FROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote})",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#3274D9"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Средний чек",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 1,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT sum(toFloat64(amount)) / uniqExact(order_id) AS value FROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote})",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyRUB",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#3274D9"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Конверсия",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 9,
+    "y": 1,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT uniqMergeIf(sessions, event_type = 'purchase') / uniqMergeIf(sessions, event_type = 'view_product') AS value FROM shop.funnel_hourly WHERE $__timeFilter(hour) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote})",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 2,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#1F9E89"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Маржа",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT 1 - (sumIf(toFloat64(cost), event_type = 'purchase') - sumIf(toFloat64(cost), event_type = 'refund'))\n  / (sumIf(toFloat64(amount), event_type = 'purchase') - sumIf(toFloat64(amount), event_type = 'refund')) AS value FROM shop.events WHERE event_type IN ('purchase', 'refund') AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote})",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#1F9E89"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "Возвраты",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 15,
+    "y": 1,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT sumIf(toFloat64(amount), event_type = 'refund') / sumIf(toFloat64(amount), event_type = 'purchase') AS value FROM shop.events WHERE event_type IN ('purchase', 'refund') AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote})",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#E5862D"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 8,
+   "type": "stat",
+   "title": "Покупатели",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 1,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT uniqExact(user_id) AS value FROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote})",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#3274D9"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 9,
+   "type": "stat",
+   "title": "Задержка",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 21,
+    "y": 1,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT dateDiff('second', max(event_time), now64(3)) AS value FROM shop.events WHERE event_time > now() - INTERVAL 1 DAY",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "decimals": 0,
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 30
+       },
+       {
+        "color": "red",
+        "value": 120
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 10,
+   "type": "row",
+   "title": "Продажи",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "Выручка: текущий и предыдущий период",
+   "description": "Предыдущий период сдвинут на длину выбранного интервала",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 16,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT time, sumIf(value, series = 'Текущий период') AS `Текущий период`, sumIf(value, series = 'Предыдущий период') AS `Предыдущий период` FROM (\n  SELECT toDateTime(toStartOfInterval(toDateTime(event_time), INTERVAL 1 ${bucket})) AS time, 'Текущий период' AS series, sum(toFloat64(amount)) AS value\n  FROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote}) GROUP BY time\n  UNION ALL\n  SELECT toDateTime(toStartOfInterval(toDateTime(event_time) + toIntervalSecond((toUnixTimestamp($__toTime) - toUnixTimestamp($__fromTime))), INTERVAL 1 ${bucket})) AS time,\n         'Предыдущий период' AS series, sum(toFloat64(amount)) AS value\n  FROM shop.events\n  WHERE event_type = 'purchase' AND event_time >= $__fromTime - toIntervalSecond((toUnixTimestamp($__toTime) - toUnixTimestamp($__fromTime))) AND event_time < $__fromTime AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote})\n  GROUP BY time\n) GROUP BY time ORDER BY time",
+     "queryType": "timeseries",
+     "format": 0
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyRUB",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 8,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisBorderShow": false,
+      "lineInterpolation": "linear",
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "decimals": 1,
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Текущий период"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#3274D9"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Предыдущий период"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#8E96A3"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "type": "table",
+   "title": "Сравнение с предыдущим периодом",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 6,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT t.1 AS `Показатель`, t.2 AS `Сейчас`, t.3 AS `Раньше`, if(t.3 = 0, 0, t.2 / t.3 - 1) AS `Изменение`\nFROM (\n  SELECT arrayJoin([\n    ('Чистая выручка, млн ₽', (cg - cr) / 1e6, (pg - pr) / 1e6),\n    ('Заказы, тыс.', co / 1e3, po / 1e3),\n    ('Средний чек, тыс. ₽', cg / co / 1e3, pg / po / 1e3),\n    ('Покупатели, тыс.', cu / 1e3, pu / 1e3),\n    ('Валовая маржа, %', 100 * (1 - (cc - crc) / (cg - cr)), 100 * (1 - (pc - prc) / (pg - pr))),\n    ('Доля возвратов, %', 100 * cr / cg, 100 * pr / pg)\n  ]) AS t\n  FROM (\n    SELECT\n      sumIf(toFloat64(amount), now_p AND event_type = 'purchase') AS cg, sumIf(toFloat64(amount), now_p AND event_type = 'refund') AS cr,\n      sumIf(toFloat64(cost), now_p AND event_type = 'purchase') AS cc, sumIf(toFloat64(cost), now_p AND event_type = 'refund') AS crc,\n      uniqExactIf(order_id, now_p AND event_type = 'purchase') AS co, uniqExactIf(user_id, now_p AND event_type = 'purchase') AS cu,\n      sumIf(toFloat64(amount), NOT now_p AND event_type = 'purchase') AS pg, sumIf(toFloat64(amount), NOT now_p AND event_type = 'refund') AS pr,\n      sumIf(toFloat64(cost), NOT now_p AND event_type = 'purchase') AS pc, sumIf(toFloat64(cost), NOT now_p AND event_type = 'refund') AS prc,\n      uniqExactIf(order_id, NOT now_p AND event_type = 'purchase') AS po, uniqExactIf(user_id, NOT now_p AND event_type = 'purchase') AS pu\n    FROM (\n      SELECT *, event_time >= $__fromTime AS now_p FROM shop.events\n      WHERE event_type IN ('purchase', 'refund') AND event_time >= $__fromTime - toIntervalSecond((toUnixTimestamp($__toTime) - toUnixTimestamp($__fromTime))) AND event_time <= $__toTime AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote})\n    )\n  )\n)",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 2,
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Показатель"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 185
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Сейчас"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 85
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Раньше"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 85
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Изменение"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 100
+       },
+       {
+        "id": "unit",
+        "value": "percentunit"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "md"
+   }
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Заказы и средний чек",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 15,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT toDateTime(toStartOfInterval(toDateTime(event_time), INTERVAL 1 ${bucket})) AS time, uniqExact(order_id) AS `Заказы`, sum(toFloat64(amount)) / uniqExact(order_id) AS `Средний чек`\nFROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote}) GROUP BY time ORDER BY time",
+     "queryType": "timeseries",
+     "format": 0
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 0,
+      "fillOpacity": 85,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisBorderShow": false,
+      "lineInterpolation": "linear",
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "barAlignment": 0
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Заказы"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#3274D9"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Средний чек"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyRUB"
+       },
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#E5862D"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "timeseries",
+   "title": "Выручка по каналам привлечения",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 15,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT toDateTime(toStartOfInterval(toDateTime(event_time), INTERVAL 1 ${bucket})) AS time, channel, sum(toFloat64(amount)) AS value FROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote}) GROUP BY time, channel ORDER BY time, channel",
+     "queryType": "timeseries",
+     "format": 0
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyRUB",
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 0,
+      "fillOpacity": 85,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisBorderShow": false,
+      "lineInterpolation": "linear",
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      },
+      "barAlignment": 0
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "decimals": 1,
+     "displayName": "${__field.labels.channel}"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 15,
+   "type": "bargauge",
+   "title": "Топ-10 категорий по выручке",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 23,
+    "w": 9,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT category, sum(toFloat64(amount)) AS value FROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote}) GROUP BY category ORDER BY value DESC LIMIT 10",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyRUB",
+     "decimals": 1,
+     "min": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#3274D9"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "valueMode": "text",
+    "namePlacement": "left",
+    "showUnfilled": false,
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": true
+    },
+    "minVizHeight": 10,
+    "maxVizHeight": 26,
+    "text": {
+     "titleSize": 13,
+     "valueSize": 14
+    }
+   }
+  },
+  {
+   "id": 16,
+   "type": "bargauge",
+   "title": "Выручка по регионам",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 9,
+    "y": 23,
+    "w": 6,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT region, sum(toFloat64(amount)) AS value FROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote}) GROUP BY region ORDER BY value DESC",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyRUB",
+     "decimals": 1,
+     "min": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#1F9E89"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "valueMode": "text",
+    "namePlacement": "left",
+    "showUnfilled": false,
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": true
+    },
+    "minVizHeight": 10,
+    "maxVizHeight": 26,
+    "text": {
+     "titleSize": 13,
+     "valueSize": 14
+    }
+   }
+  },
+  {
+   "id": 17,
+   "type": "piechart",
+   "title": "Способы оплаты",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 15,
+    "y": 23,
+    "w": 4,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT payment_method, uniqExact(order_id) AS value FROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote}) GROUP BY payment_method ORDER BY value DESC",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "pieType": "donut",
+    "displayLabels": [
+     "percent"
+    ],
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": true
+    },
+    "tooltip": {
+     "mode": "single"
+    }
+   }
+  },
+  {
+   "id": 18,
+   "type": "barchart",
+   "title": "Заказы по часам суток",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 19,
+    "y": 23,
+    "w": 5,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT lpad(toString(toHour(event_time)), 2, '0') AS hour, uniqExact(order_id) AS value FROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote}) GROUP BY hour ORDER BY hour",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#7C5CC4"
+     },
+     "custom": {
+      "fillOpacity": 85,
+      "lineWidth": 0
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "xField": "hour",
+    "orientation": "vertical",
+    "barWidth": 0.8,
+    "showValue": "never",
+    "legend": {
+     "showLegend": false,
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "xTickLabelSpacing": 50,
+    "tooltip": {
+     "mode": "single"
+    }
+   }
+  },
+  {
+   "id": 19,
+   "type": "row",
+   "title": "Воронка и конверсия",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 32,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 20,
+   "type": "bargauge",
+   "title": "Воронка: сессии по шагам",
+   "description": "Уникальные сессии, дошедшие до шага",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 33,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT multiIf(event_type = 'view_product', '1. Просмотр товара', event_type = 'add_to_cart', '2. Корзина', event_type = 'begin_checkout', '3. Оформление', '4. Покупка') AS step,\n       uniqMerge(sessions) AS value\nFROM shop.funnel_hourly WHERE event_type != 'refund' AND $__timeFilter(hour) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote})\nGROUP BY step ORDER BY step",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "decimals": 1,
+     "min": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#1F9E89"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "valueMode": "text",
+    "namePlacement": "left",
+    "showUnfilled": false,
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": true
+    },
+    "minVizHeight": 10,
+    "maxVizHeight": 44,
+    "text": {
+     "titleSize": 13,
+     "valueSize": 14
+    }
+   }
+  },
+  {
+   "id": 21,
+   "type": "timeseries",
+   "title": "Оплата после начала оформления по устройствам",
+   "description": "Падение показывает проблему с оплатой на конкретном устройстве; для поиска сбоя выберите шаг «Час»",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 33,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT toDateTime(toStartOfInterval(hour, INTERVAL 1 ${bucket})) AS time,\n  uniqMergeIf(sessions, event_type = 'purchase' AND device = 'Мобильный') / uniqMergeIf(sessions, event_type = 'begin_checkout' AND device = 'Мобильный') AS `Мобильный`,\n  uniqMergeIf(sessions, event_type = 'purchase' AND device = 'Десктоп') / uniqMergeIf(sessions, event_type = 'begin_checkout' AND device = 'Десктоп') AS `Десктоп`,\n  uniqMergeIf(sessions, event_type = 'purchase' AND device = 'Планшет') / uniqMergeIf(sessions, event_type = 'begin_checkout' AND device = 'Планшет') AS `Планшет`\nFROM shop.funnel_hourly WHERE event_type IN ('begin_checkout', 'purchase') AND $__timeFilter(hour) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote})\nGROUP BY time ORDER BY time",
+     "queryType": "timeseries",
+     "format": 0
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisBorderShow": false,
+      "lineInterpolation": "linear",
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "decimals": 1,
+     "min": 0,
+     "max": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Мобильный"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#E5862D"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Десктоп"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#3274D9"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Планшет"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#8E96A3"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 22,
+   "type": "timeseries",
+   "title": "Брошенные корзины",
+   "description": "Сессии с товаром в корзине, но без покупки",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 33,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT toDateTime(toStartOfInterval(hour, INTERVAL 1 ${bucket})) AS time, 1 - uniqMergeIf(sessions, event_type = 'purchase') / uniqMergeIf(sessions, event_type = 'add_to_cart') AS `Доля брошенных корзин`\nFROM shop.funnel_hourly WHERE event_type IN ('add_to_cart', 'purchase') AND $__timeFilter(hour) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote})\nGROUP BY time ORDER BY time",
+     "queryType": "timeseries",
+     "format": 0
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 8,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisBorderShow": false,
+      "lineInterpolation": "linear",
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "decimals": 1,
+     "min": 0,
+     "max": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Доля брошенных корзин"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#D44A3A"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "showLegend": false,
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 23,
+   "type": "table",
+   "title": "Эффективность каналов",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 42,
+    "w": 24,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT f.channel AS `Канал`, sessions_total AS `Сессии`, buyers AS `Сессии с покупкой`, buyers / sessions_total AS `Конверсия`,\n       revenue AS `Выручка`, revenue / sessions_total AS `Выручка на сессию`, revenue / orders AS `Средний чек`\nFROM (\n  SELECT channel, uniqMergeIf(sessions, event_type = 'view_product') AS sessions_total, uniqMergeIf(sessions, event_type = 'purchase') AS buyers\n  FROM shop.funnel_hourly WHERE $__timeFilter(hour) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) GROUP BY channel\n) AS f\nLEFT JOIN (\n  SELECT channel, sum(toFloat64(amount)) AS revenue, uniqExact(order_id) AS orders\n  FROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) GROUP BY channel\n) AS s ON f.channel = s.channel\nORDER BY revenue DESC",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Сессии"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "short"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Сессии с покупкой"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "short"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Конверсия"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percentunit"
+       },
+       {
+        "id": "decimals",
+        "value": 2
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "gauge",
+         "mode": "basic",
+         "valueDisplayMode": "text"
+        }
+       },
+       {
+        "id": "max",
+        "value": 0.1
+       },
+       {
+        "id": "min",
+        "value": 0
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#1F9E89"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Выручка"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyRUB"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Выручка на сессию"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "suffix: ₽"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Средний чек"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyRUB"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm"
+   }
+  },
+  {
+   "id": 24,
+   "type": "row",
+   "title": "Товары и категории",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 50,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 25,
+   "type": "table",
+   "title": "Топ-10 товаров",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 51,
+    "w": 12,
+    "h": 12
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT concat('Товар ', toString(product_id)) AS `Товар`, any(category) AS `Категория`, sumIf(quantity, event_type = 'purchase') AS `Продано, шт.`,\n       sumIf(toFloat64(amount), event_type = 'purchase') AS `Выручка`,\n       1 - sumIf(toFloat64(cost), event_type = 'purchase') / `Выручка` AS `Маржа`,\n       sumIf(quantity, event_type = 'refund') / `Продано, шт.` AS `Возвраты`\nFROM shop.events WHERE event_type IN ('purchase', 'refund') AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote}) GROUP BY product_id HAVING `Выручка` > 0 ORDER BY `Выручка` DESC LIMIT 10",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Товар"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 105
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Категория"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 170
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Продано, шт."
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 105
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Выручка"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 105
+       },
+       {
+        "id": "unit",
+        "value": "currencyRUB"
+       },
+       {
+        "id": "decimals",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Маржа"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 85
+       },
+       {
+        "id": "unit",
+        "value": "percentunit"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Возвраты"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 90
+       },
+       {
+        "id": "unit",
+        "value": "percentunit"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm"
+   }
+  },
+  {
+   "id": 26,
+   "type": "table",
+   "title": "Прибыльность категорий",
+   "description": "",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 51,
+    "w": 12,
+    "h": 12
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT category AS `Категория`, sumIf(toFloat64(amount), event_type = 'purchase') AS `Выручка`,\n       `Выручка` / sum(`Выручка`) OVER () AS `Доля`,\n       1 - sumIf(toFloat64(cost), event_type = 'purchase') / `Выручка` AS `Маржа`,\n       sumIf(toFloat64(amount), event_type = 'refund') / `Выручка` AS `Возвраты`\nFROM shop.events WHERE event_type IN ('purchase', 'refund') AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote}) GROUP BY category HAVING `Выручка` > 0 ORDER BY `Выручка` DESC LIMIT 10",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Категория"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 200
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Выручка"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 110
+       },
+       {
+        "id": "unit",
+        "value": "currencyRUB"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Доля"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 85
+       },
+       {
+        "id": "unit",
+        "value": "percentunit"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Маржа"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 85
+       },
+       {
+        "id": "unit",
+        "value": "percentunit"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Возвраты"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 95
+       },
+       {
+        "id": "unit",
+        "value": "percentunit"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       },
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "text",
+           "value": null
+          },
+          {
+           "color": "#E5862D",
+           "value": 0.08
+          },
+          {
+           "color": "#D44A3A",
+           "value": 0.14
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm"
+   }
+  },
+  {
+   "id": 27,
+   "type": "row",
+   "title": "Покупатели",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 63,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 28,
+   "type": "timeseries",
+   "title": "Новые и повторные покупатели по неделям",
+   "description": "Новый покупатель: первая покупка совершена на этой неделе",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 64,
+    "w": 12,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT toDateTime(week) AS time, uniqExactIf(user_id, week = first_week) AS `Новые`, uniqExactIf(user_id, week > first_week) AS `Повторные`\nFROM (SELECT user_id, toMonday(event_time) AS week FROM shop.events WHERE event_type = 'purchase' AND $__timeFilter_ms(event_time) AND channel IN (${channel:singlequote}) AND device IN (${device:singlequote}) AND region IN (${region:singlequote}) AND category IN (${category:singlequote})) AS p\nINNER JOIN (SELECT user_id, min(toMonday(event_time)) AS first_week FROM shop.events WHERE event_type = 'purchase' GROUP BY user_id) AS f USING user_id\nGROUP BY week ORDER BY week",
+     "queryType": "timeseries",
+     "format": 0
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 0,
+      "fillOpacity": 85,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisBorderShow": false,
+      "lineInterpolation": "linear",
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      },
+      "barAlignment": 0
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Новые"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#1F9E89"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Повторные"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#3274D9"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 29,
+   "type": "table",
+   "title": "Удержание покупателей по месячным когортам",
+   "description": "Доля покупателей когорты, купивших снова через N месяцев. Показатель не зависит от выбранного периода.",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 64,
+    "w": 12,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse"
+     },
+     "editorType": "sql",
+     "pluginVersion": "4.23.5",
+     "rawSql": "SELECT formatDateTime(cohort, '%Y-%m') AS `Когорта`, uniqExact(user_id) AS `Покупатели`,\n       if(addMonths(cohort, 1) > toStartOfMonth(now()), NULL, uniqExactIf(user_id, m = 1) / `Покупатели`) AS `Месяц 1`, if(addMonths(cohort, 2) > toStartOfMonth(now()), NULL, uniqExactIf(user_id, m = 2) / `Покупатели`) AS `Месяц 2`,\n       if(addMonths(cohort, 3) > toStartOfMonth(now()), NULL, uniqExactIf(user_id, m = 3) / `Покупатели`) AS `Месяц 3`, if(addMonths(cohort, 4) > toStartOfMonth(now()), NULL, uniqExactIf(user_id, m = 4) / `Покупатели`) AS `Месяц 4`\nFROM (\n  SELECT user_id, cohort, dateDiff('month', cohort, toStartOfMonth(event_time)) AS m\n  FROM shop.events AS e\n  INNER JOIN (SELECT user_id, min(toStartOfMonth(event_time)) AS cohort FROM shop.events WHERE event_type = 'purchase' GROUP BY user_id) AS f USING user_id\n  WHERE e.event_type = 'purchase'\n)\nGROUP BY cohort ORDER BY cohort",
+     "queryType": "table",
+     "format": 1
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 1,
+     "min": 0,
+     "max": 0.3,
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "—",
+         "color": "transparent",
+         "index": 0
+        }
+       }
+      }
+     ],
+     "custom": {
+      "align": "center",
+      "cellOptions": {
+       "type": "color-background",
+       "mode": "gradient"
+      }
+     },
+     "color": {
+      "mode": "continuous-RdYlGr"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Когорта"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 90
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "auto"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Покупатели"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 100
+       },
+       {
+        "id": "unit",
+        "value": "short"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "auto"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Месяц 1"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 95
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Месяц 2"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 95
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Месяц 3"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 95
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Месяц 4"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 95
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "md"
+   }
+  }
+ ]
+}
