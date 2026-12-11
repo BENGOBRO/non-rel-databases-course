@@ -1,0 +1,6 @@
+<clickhouse>
+    <timezone>Europe/Moscow</timezone>
+    <logger>
+        <level>warning</level>
+    </logger>
+</clickhouse>

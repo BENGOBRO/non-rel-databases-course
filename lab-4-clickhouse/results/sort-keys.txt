@@ -1,0 +1,31 @@
+== Размер таблиц
+   ┌─table───────────┬─────rows─┬─on_disk────┬─pk_memory─┬─ratio─┐
+1. │ a_type_date_cat │ 20072505 │ 237.53 MiB │ 17.19 KiB │  3.74 │
+2. │ b_type_cat_date │ 20072505 │ 234.38 MiB │ 17.33 KiB │  3.79 │
+3. │ c_date_type_cat │ 20072505 │ 237.74 MiB │ 17.23 KiB │  3.74 │
+4. │ d_time_only     │ 20072505 │ 268.83 MiB │ 19.27 KiB │  3.31 │
+   └─────────────────┴──────────┴────────────┴───────────┴───────┘
+== Чтение: строк и время (среднее из 5 запусков, мс)
+    ┌─query────────────┬─key─────────────┬─read_rows─┬─read_bytes─┬───ms─┐
+ 1. │ 1_revenue_by_day │ a_type_date_cat │     99356 │ 1.55 MiB   │ 10.6 │
+ 2. │ 1_revenue_by_day │ b_type_cat_date │    124002 │ 2.01 MiB   │  4.8 │
+ 3. │ 1_revenue_by_day │ c_date_type_cat │    363574 │ 5.63 MiB   │  8.8 │
+ 4. │ 1_revenue_by_day │ d_time_only     │   5709228 │ 92.56 MiB  │   54 │
+ 5. │ 2_one_category   │ a_type_date_cat │     92802 │ 1.52 MiB   │    4 │
+ 6. │ 2_one_category   │ b_type_cat_date │     23108 │ 406.20 KiB │   13 │
+ 7. │ 2_one_category   │ c_date_type_cat │    284931 │ 4.03 MiB   │  6.8 │
+ 8. │ 2_one_category   │ d_time_only     │   5709228 │ 98.01 MiB  │ 57.2 │
+ 9. │ 3_top_products   │ a_type_date_cat │     92802 │ 1.86 MiB   │  8.4 │
+10. │ 3_top_products   │ b_type_cat_date │    124002 │ 2.48 MiB   │  7.6 │
+11. │ 3_top_products   │ c_date_type_cat │    329056 │ 6.59 MiB   │   13 │
+12. │ 3_top_products   │ d_time_only     │   5709228 │ 114.34 MiB │ 71.8 │
+13. │ 4_views_one_day  │ a_type_date_cat │    786202 │ 6.34 MiB   │   17 │
+14. │ 4_views_one_day  │ b_type_cat_date │   1067903 │ 9.09 MiB   │ 13.8 │
+15. │ 4_views_one_day  │ c_date_type_cat │    804803 │ 7.07 MiB   │ 10.6 │
+16. │ 4_views_one_day  │ d_time_only     │    182164 │ 1.74 MiB   │  5.2 │
+    └──────────────────┴─────────────────┴───────────┴────────────┴──────┘
+== Воронка за 30 дней
+   ┌─source─┬─read_rows─┬─read_bytes─┬────ms─┐
+1. │ raw    │   6351423 │ 97.75 MiB  │ 117.4 │
+2. │ rollup │    239722 │ 21.26 MiB  │  39.8 │
+   └────────┴───────────┴────────────┴───────┘
