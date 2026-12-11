@@ -1,0 +1,108 @@
+groups:
+  - name: minio
+    rules:
+      - alert: MinIODown
+        expr: up{job="minio-cluster"} == 0
+        for: 15s
+        labels: {severity: critical}
+        annotations:
+          summary: MinIO недоступен — документы нельзя загрузить и скачать
+
+      - alert: MinIODriveOffline
+        expr: max(minio_cluster_drive_offline_total) > 0
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $value }} диск(ов) недоступно, данные читаются за счёт чётности"
+
+      - alert: MinIOWriteQuorumLost
+        expr: min(minio_cluster_health_erasure_set_online_drives - minio_cluster_health_erasure_set_write_quorum) < 0
+        for: 15s
+        labels: {severity: critical}
+        annotations:
+          summary: В наборе erasure coding меньше дисков, чем нужно для записи
+
+      - alert: MinIOHealing
+        expr: max(minio_cluster_health_erasure_set_healing_drives) > 0
+        labels: {severity: info}
+        annotations:
+          summary: Идёт восстановление данных на заменённом диске
+
+      - alert: MinIOCapacityLow
+        expr: min(minio_cluster_capacity_usable_free_bytes / minio_cluster_capacity_usable_total_bytes) < 0.2
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: Свободно {{ $value | humanizePercentage }} полезной ёмкости
+
+      - alert: MinIOCapacityExhaustionForecast
+        expr: predict_linear(minio_cluster_capacity_usable_free_bytes[6h], 7 * 86400) < 0
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: При текущем темпе роста место закончится в течение недели
+
+      - alert: MinIOServerErrors
+        expr: |
+          sum(rate(minio_s3_requests_errors_total{job="minio-cluster"}[1m]))
+            / sum(rate(minio_s3_requests_total{job="minio-cluster"}[1m])) > 0.01
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $value | humanizePercentage }} запросов S3 завершаются ошибкой 5xx"
+
+      - alert: MinIODriveErrors
+        expr: sum(increase(minio_node_drive_errors_timeout[5m]) + increase(minio_node_drive_errors_ioerror[5m])) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: Ошибки ввода-вывода или таймауты дисков MinIO
+
+      - alert: MinIOKMSOffline
+        expr: min(minio_cluster_kms_online) == 0
+        for: 15s
+        labels: {severity: critical}
+        annotations:
+          summary: KMS недоступен — зашифрованные объекты не читаются
+
+  - name: docflow
+    rules:
+      - alert: AppInstanceDown
+        expr: up{job="app"} == 0
+        for: 15s
+        labels: {severity: critical}
+
+      - alert: AppErrorRate
+        expr: |
+          sum(rate(docflow_http_requests_total{status=~"5.."}[1m])) / sum(rate(docflow_http_requests_total[1m])) > 0.01
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $value | humanizePercentage }} запросов к сервису завершаются ошибкой"
+
+      - alert: DownloadLinkSlow
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(docflow_http_request_duration_seconds_bucket{route="/documents/{doc_id}/download"}[1m]))) > 0.1
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: p95 выдачи ссылки {{ $value | humanizeDuration }}
+
+      - alert: SmallUploadSlow
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(docflow_upload_duration_seconds_bucket{size_class="small"}[1m]))) > 1
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: p95 загрузки файла до 1 МиБ {{ $value | humanizeDuration }}
+
+      - alert: IntegrityMismatch
+        expr: increase(docflow_integrity_checks_total{result="mismatch"}[1h]) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: Контрольная сумма файла не совпала с сохранённой
+
+      - alert: OrphanVersions
+        expr: increase(docflow_orphan_versions_total[1h]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: Файлы записаны в MinIO без метаданных, нужна сверка

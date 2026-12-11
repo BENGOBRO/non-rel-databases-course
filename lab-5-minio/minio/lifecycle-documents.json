@@ -1,0 +1,25 @@
+{
+  "Rules": [
+    {
+      "ID": "old-versions",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": ""
+      },
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 365,
+        "NewerNoncurrentVersions": 5
+      }
+    },
+    {
+      "ID": "delete-markers",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": ""
+      },
+      "Expiration": {
+        "ExpiredObjectDeleteMarker": true
+      }
+    }
+  ]
+}

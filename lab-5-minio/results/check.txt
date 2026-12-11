@@ -1,0 +1,56 @@
+== Контейнеры
+  app                                                 Up 8 minutes (healthy)
+  grafana                                             Up About an hour
+  minio                                               Up 4 minutes (healthy)
+  postgres                                            Up 8 minutes (healthy)
+  prometheus                                          Up About an hour
+  renderer                                            Up 2 minutes (healthy)
+== MinIO
+  версия, диски, EC                                   2026-08-04T00:00:00Z 4/4 дисков online, чётность EC:2
+  documents: версионирование                          Enabled
+  documents: шифрование SSE-S3                        AES256
+  documents: правила жизненного цикла                 old-versions delete-markers
+  archive: Object Lock по умолчанию                   COMPLIANCE 1825DAYS
+  archive: шифрование SSE-S3                          AES256
+  пользователи и политики                             auditor:auditor docflow-app:docflow-app
+== Согласованность метаданных и хранилища
+  версии в documents: БД / MinIO                      6776
+  маркеры удаления: БД (удалено + восстановлено) / MinIO 93
+  версии в archive: БД / MinIO                        1400
+  SHA-256 у 50 случайных документов (92 версий)       0 расхождений
+== Матрица доступа S3 (+ разрешено, - отклонено)
+  [docflow-app] запись в documents                    + `/tmp/check.txt` -> `app/documents/check/probe.txt
+  [docflow-app] чтение из documents                   + check
+  [docflow-app] удаление в documents (маркер)         + Created delete marker `app/documents/check/probe.t
+  [docflow-app] удаление версии безвозвратно          - …e `app/documents/check/probe.txt`. Access Denied.
+  [docflow-app] удаление всей истории префикса        - Failed to remove `app` recursively. Access Denied.
+  [docflow-app] чтение из archive                     + Name      : 01a22d79-51f9-7178-8f0e-fbdb08c5688a D
+  [docflow-app] удаление в archive                    - …2d79-51f9-7178-8f0e-fbdb08c5688a`. Access Denied.
+  [docflow-app] снятие удержания в archive            - …version-id=5cd6235a-6713-431f-8c1d-29624f5fdd92).
+  [docflow-app] создание бакета                       - Unable to make bucket `app/temp`. Access Denied.
+  [docflow-app] список пользователей                  - Unable to list user. Access Denied.
+  [auditor] чтение из documents                       + Name      : 01a22d79-51fc-75f1-9bec-521b15bdeb44 D
+  [auditor] список версий archive                     + [2026-11-30 17:20:55 UTC]  89KiB STANDARD 5cd6235a
+  [auditor] запись в documents                        - …http://127.0.0.1:9000/documents/check/probe2.txt`
+  [auditor] удаление в documents                      - …2d79-51fc-75f1-9bec-521b15bdeb44`. Access Denied.
+  [auditor] снятие удержания в archive                - …ject is WORM protected and cannot be overwritten.
+  [неверный ключ] чтение                              - …to list folder. Requested path `/wrong` not found
+  [root] снятие удержания в archive                   - …ject is WORM protected and cannot be overwritten.
+  [root] удаление версии в archive с --bypass         - …d92)' is WORM protected and cannot be overwritten
+  [root] срок хранения версии в archive               COMPLIANCE до 2031-11-29
+== Прямой доступ по HTTP
+  объект без подписи                                  403
+  ссылка на 2 с, сразу                                200
+  изменена подпись                                    403
+  та же ссылка через 3 с                              403
+== Права в PostgreSQL (docflow_app)
+  SELECT count(*) FROM documents                      + 4573
+  UPDATE audit_log                                    - ERROR:  permission denied for table audi
+  DELETE FROM documents                               - ERROR:  permission denied for table docu
+  DROP TABLE document_versions                        - ERROR:  must be owner of table document_
+== Мониторинг
+  цели Prometheus                                     app=up app=up minio-bucket=up minio-cluster=up minio-node=up prometheus=up
+  правила алертов                                     15 правил, firing: нет
+  Grafana                                             ok 13.3.1
+  дашборд                                             СЭД — объектное хранилище MinIO - панелей: 43
+ИТОГ: все проверки пройдены

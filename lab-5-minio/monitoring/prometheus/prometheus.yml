@@ -1,0 +1,42 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  # MinIO: токен создаёт minio-init (mc admin prometheus generate)
+  - job_name: minio-cluster
+    metrics_path: /minio/v2/metrics/cluster
+    authorization:
+      credentials_file: /secrets/minio.token
+    static_configs:
+      - targets: [minio:9000]
+
+  - job_name: minio-node
+    metrics_path: /minio/v2/metrics/node
+    authorization:
+      credentials_file: /secrets/minio.token
+    static_configs:
+      - targets: [minio:9000]
+
+  - job_name: minio-bucket
+    metrics_path: /minio/v2/metrics/bucket
+    scrape_interval: 15s
+    authorization:
+      credentials_file: /secrets/minio.token
+    static_configs:
+      - targets: [minio:9000]
+
+  - job_name: app
+    # все реплики сервиса: встроенный DNS Docker возвращает адрес каждого контейнера
+    dns_sd_configs:
+      - names: [app]
+        type: A
+        port: 8000
+        refresh_interval: 10s
+
+  - job_name: prometheus
+    static_configs:
+      - targets: [localhost:9090]
